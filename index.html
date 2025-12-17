@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>VIP Dealers App</title>
+    
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <style>
+        /* --- 1. CORE VARIABLES --- */
+        :root {
+            --primary: #FF3B30;       /* App Red */
+            --bg-body: #F2F2F7;       /* iOS Grey Background */
+            --bg-card: #FFFFFF;
+            --text-main: #000000;
+            --text-sec: #8E8E93;
+            --border: #E5E5EA;
+            --nav-height: 80px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Satoshi', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex; justify-content: center;
+        }
+
+        #app-frame {
+            width: 100%; max-width: 450px; background: var(--bg-body);
+            height: 100%; position: relative; display: flex; flex-direction: column;
+            box-shadow: 0 0 50px rgba(0,0,0,0.1);
+        }
+
+        /* --- 2. SPLASH SCREEN (ANIMATED LOGO) --- */
+        #splash-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-card); z-index: 9999;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: opacity 0.5s ease, visibility 0.5s;
+        }
+        
+        .splash-icon {
+            font-size: 4rem; color: var(--primary);
+            margin-bottom: 10px;
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+        
+        .splash-text {
+            font-size: 1.5rem; font-weight: 900; letter-spacing: -0.5px;
+            color: var(--text-main);
+            opacity: 0; animation: fadeUp 0.8s ease forwards 0.3s;
+        }
+        
+        .splash-footer {
+            position: absolute; bottom: 40px; font-size: 0.8rem; color: var(--text-sec);
+            opacity: 0; animation: fadeUp 0.8s ease forwards 0.6s;
+        }
+
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); opacity: 0.8; } 100% { transform: scale(1); } }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- 3. HEADER --- */
+        header {
+            padding: 50px 20px 15px; background: var(--bg-card);
+            position: sticky; top: 0; z-index: 10; border-bottom: 1px solid var(--border);
+        }
+
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .brand { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px; }
+        .brand span { color: var(--primary); }
+
+        .search-container { position: relative; margin-bottom: 15px; }
+        .search-input {
+            width: 100%; padding: 12px 15px 12px 45px; background: var(--bg-body);
+            border: none; border-radius: 12px; font-size: 1rem; outline: none; transition: 0.2s;
+        }
+        .search-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--text-sec); font-size: 1.2rem; }
+
+        .filter-scroll { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 5px; scrollbar-width: none; }
+        .chip {
+            padding: 8px 16px; background: var(--bg-body); border-radius: 20px;
+            font-size: 0.85rem; font-weight: 600; color: var(--text-sec);
+            white-space: nowrap; cursor: pointer; transition: 0.2s; border: 1px solid transparent;
+        }
+        .chip.active { background: var(--text-main); color: white; }
+
+        /* --- 4. CONTENT AREA --- */
+        #main-content { flex: 1; overflow-y: auto; padding: 15px 20px 100px; }
+
+        /* Number Card */
+        .card {
+            background: var(--bg-card); border-radius: 16px; padding: 16px;
+            margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03); transition: transform 0.2s;
+        }
+        .card:active { transform: scale(0.98); }
+
+        .card-info { display: flex; flex-direction: column; gap: 4px; }
+        .num-text { font-size: 1.25rem; font-weight: 700; color: var(--text-main); }
+        .badges { display: flex; gap: 6px; }
+        .badge { font-size: 0.7rem; font-weight: 600; padding: 2px 6px; border-radius: 4px; background: #F2F2F7; color: var(--text-sec); }
+        .badge.highlight { background: #FFF0ED; color: var(--primary); }
+
+        .card-action { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+        .price { font-size: 1rem; font-weight: 700; color: var(--primary); }
+        .fav-btn { color: #C7C7CC; font-size: 1.4rem; cursor: pointer; }
+        .fav-btn.active { color: var(--primary); }
+
+        /* --- 5. DEVELOPER & PRIVACY FOOTER --- */
+        .app-footer {
+            text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border);
+            color: var(--text-sec); font-size: 0.8rem;
+        }
+        .footer-links { margin: 10px 0; }
+        .footer-links a { color: var(--text-sec); text-decoration: none; margin: 0 5px; }
+        .dev-credit { 
+            margin-top: 15px; font-size: 0.75rem; background: #e5e5ea; 
+            display: inline-block; padding: 5px 12px; border-radius: 20px; color: var(--text-main); font-weight: 600;
+        }
+        .dev-credit i { margin-right: 4px; }
+
+        /* --- 6. BOTTOM NAV --- */
+        .bottom-nav {
+            position: absolute; bottom: 0; left: 0; width: 100%;
+            height: var(--nav-height); background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px); border-top: 1px solid var(--border);
+            display: flex; justify-content: space-around; padding-top: 15px; z-index: 20;
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #C7C7CC; font-size: 0.75rem; font-weight: 600; cursor: pointer; }
+        .nav-item i { font-size: 1.5rem; }
+        .nav-item.active { color: var(--text-main); }
+
+        /* Skeletons */
+        .skeleton { background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 8px; }
+        .sk-card { height: 80px; margin-bottom: 12px; border-radius: 16px; }
+        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    </style>
+</head>
+<body>
+
+    <div id="splash-screen">
+        <i class="ri-vip-diamond-fill splash-icon"></i>
+        <div class="splash-text">VIP Dealers</div>
+        <div class="splash-footer">Powered by Ankit Chaurasia</div>
+    </div>
+
+    <div id="app-frame">
+        <header>
+            <div class="top-bar">
+                <div class="brand">VIP <span>Dealers</span></div>
+                <i class="ri-notification-3-line" style="font-size:1.4rem;"></i>
+            </div>
+            <div class="search-container">
+                <i class="ri-search-line search-icon"></i>
+                <input type="text" class="search-input" id="searchInput" placeholder="Search number..." onkeyup="handleSearch()">
+            </div>
+            <div class="filter-scroll">
+                <div class="chip active" onclick="applyFilter('all', this)">All</div>
+                <div class="chip" onclick="applyFilter('786', this)">🔥 786</div>
+                <div class="chip" onclick="applyFilter('Gold', this)">👑 Gold</div>
+                <div class="chip" onclick="applyFilter('Sum9', this)">🔢 Sum 9</div>
+                <div class="chip" onclick="applyFilter('Budget', this)">🏷️ Cheap</div>
+            </div>
+        </header>
+
+        <div id="main-content">
+            <div id="skeleton-loader">
+                <div class="skeleton sk-card"></div>
+                <div class="skeleton sk-card"></div>
+                <div class="skeleton sk-card"></div>
+            </div>
+
+            <div id="number-list"></div>
+            
+            <div id="empty-state" style="text-align:center; padding-top:40px; display:none; color:#8E8E93;">
+                <i class="ri-ghost-line" style="font-size:3rem;"></i>
+                <p>No numbers found.</p>
+            </div>
+
+            <div class="app-footer">
+                <p>100% Legal Process • Instant UPC</p>
+                <div class="footer-links">
+                    <a href="#">Privacy Policy</a> • <a href="#">Terms of Use</a>
+                </div>
+                <div class="dev-credit">
+                    <i class="ri-code-s-slash-line"></i> Developed by Ankit Chaurasia
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="switchTab('home', this)">
+                <i class="ri-home-5-line"></i><span>Home</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('favorites', this)">
+                <i class="ri-heart-3-line"></i><span>Saved</span>
+            </div>
+            <div class="nav-item" onclick="contactSupport()">
+                <i class="ri-whatsapp-line"></i><span>Support</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // CONFIGURATION
+        // ==========================================
+        const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vShMSQgcsGuFf7lUWch2w3mGZg1rltZbyp5zVTxROIkEfc--AZCT5exTw1oZN8HbcXnxLsaNfwkVdmR/pub?output=csv";
+        const WA_NUMBER = "917508491566"; 
+        // ==========================================
+
+        let fullDB = [];
+        let favorites = JSON.parse(localStorage.getItem('vipFavs')) || [];
+        let currentTab = 'home';
+
+        async function init() {
+            try {
+                // Fetch Data
+                const res = await fetch(SHEET_URL);
+                const csv = await res.text();
+                const rows = csv.split('\n').slice(1);
+                fullDB = rows.map((r, i) => {
+                    const c = r.split(',');
+                    if(c.length >= 2) return { id: i, num: c[0].trim(), price: c[1].trim() };
+                }).filter(i => i);
+
+            } catch (err) {
+                console.log("Demo Data Active");
+                fullDB = [
+                    { id: 1, num: "0582316443", price: "1200" },
+                    { id: 2, num: "0555555555", price: "50000" },
+                    { id: 3, num: "0599999786", price: "15000" }
+                ];
+            }
+
+            // Hide Splash Screen & Skeletons after load
+            setTimeout(() => {
+                const splash = document.getElementById('splash-screen');
+                splash.style.opacity = '0';
+                setTimeout(() => splash.style.display = 'none', 500);
+                
+                document.getElementById('skeleton-loader').style.display = 'none';
+                render(fullDB);
+            }, 2000); // 2 seconds animation time
+        }
+
+        function analyze(num) {
+            let n = num.replace(/\D/g, '');
+            let sum = 0; for(let d of n) sum += parseInt(d);
+            let tags = [];
+            if(n.includes('786')) tags.push("786");
+            if(sum === 9 || sum === 45) tags.push("Sum 9");
+            if(/(\d)\1{3}/.test(n)) tags.push("Gold");
+            return { sum, tags };
+        }
+
+        function render(data) {
+            const container = document.getElementById('number-list');
+            const empty = document.getElementById('empty-state');
+            container.innerHTML = "";
+            
+            if(data.length === 0) {
+                empty.style.display = 'block';
+                return;
+            } else {
+                empty.style.display = 'none';
+            }
+
+            data.forEach(item => {
+                const ai = analyze(item.num);
+                const isFav = favorites.includes(item.id);
+                
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.onclick = (e) => {
+                    if(!e.target.closest('.fav-btn')) 
+                        window.open(`https://wa.me/${WA_NUMBER}?text=I want: ${item.num}`, '_blank');
+                };
+
+                let badges = `<span class="badge">Sum ${ai.sum}</span>`;
+                ai.tags.forEach(t => badges += `<span class="badge highlight">${t}</span>`);
+
+                card.innerHTML = `
+                    <div class="card-info">
+                        <div class="num-text">${item.num}</div>
+                        <div class="badges">${badges}</div>
+                    </div>
+                    <div class="card-action">
+                        <i class="${isFav ? 'ri-heart-fill' : 'ri-heart-line'} fav-btn ${isFav ? 'active' : ''}" onclick="toggleFav(${item.id})"></i>
+                        <div class="price">₹${parseInt(item.price).toLocaleString()}</div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function toggleFav(id) {
+            if(favorites.includes(id)) favorites = favorites.filter(f => f !== id);
+            else favorites.push(id);
+            localStorage.setItem('vipFavs', JSON.stringify(favorites));
+            
+            if(currentTab === 'favorites') {
+                render(fullDB.filter(i => favorites.includes(i.id)));
+            } else {
+                render(fullDB); // Refresh icons
+            }
+        }
+
+        function switchTab(tab, btn) {
+            currentTab = tab;
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            btn.classList.add('active');
+            
+            if(tab === 'home') {
+                document.querySelector('.search-container').style.display = 'block';
+                document.querySelector('.filter-scroll').style.display = 'flex';
+                render(fullDB);
+            } else if (tab === 'favorites') {
+                document.querySelector('.search-container').style.display = 'none';
+                document.querySelector('.filter-scroll').style.display = 'none';
+                render(fullDB.filter(i => favorites.includes(i.id)));
+            }
+        }
+
+        function contactSupport() { window.open(`https://wa.me/${WA_NUMBER}`, '_blank'); }
+        function handleSearch() {
+            const val = document.getElementById('searchInput').value.toLowerCase();
+            render(fullDB.filter(i => i.num.includes(val)));
+        }
+        function applyFilter(type, btn) {
+            document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            render(fullDB.filter(i => {
+                const ai = analyze(i.num);
+                if(type==='all') return true;
+                if(type==='786') return i.num.includes('786');
+                if(type==='Gold') return ai.tags.includes('Gold');
+                if(type==='Sum9') return ai.tags.includes('Sum 9');
+                if(type==='Budget') return i.price < 5000;
+            }));
+        }
+
+        init();
+    </script>
+</body>
+</html>
